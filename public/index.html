@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | MVC-CRUD</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="app-container">
+        <header class="glass-header">
+            <div class="logo">
+                <i class="fas fa-cubes"></i>
+                <h1>Nexus<span>CRUD</span></h1>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span id="user-count">0</span>
+                    <label>Total Users</label>
+                </div>
+            </div>
+        </header>
+
+        <section class="dashboard-grid">
+            <!-- Add/Edit Form Section -->
+            <div class="glass-card form-section slide-up">
+                <h2 id="form-title">Add New User</h2>
+                <form id="user-form">
+                    <input type="hidden" id="user-id">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="Email Address" required>
+                    </div>
+                    <button type="submit" id="submit-btn" class="primary-btn">
+                        <span>Create User</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    <button type="button" id="cancel-btn" class="secondary-btn hidden">
+                        <span>Cancel Edit</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- User List Section -->
+            <div class="glass-card list-section slide-up" style="animation-delay: 0.1s;">
+                <div class="list-header">
+                    <h2>Manage Users</h2>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search by name or email...">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="user-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th class="actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list">
+                            <!-- User rows will be injected here -->
+                            <tr class="empty-state">
+                                <td colspan="3">
+                                    <div class="loader-container">
+                                        <div class="spinner"></div>
+                                        <p>Fetching users...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

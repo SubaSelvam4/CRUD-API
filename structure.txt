@@ -1,0 +1,16 @@
+CRUD-app/
+│
+├── config/
+│   └── db.js
+│
+├── controllers/
+│   └── userController.js
+│
+├── models/
+│   └── userModel.js
+│
+├── routes/
+│   └── userRoutes.js
+│
+├── server.js
+└── package.json

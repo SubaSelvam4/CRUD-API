@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus CRUD | Manage Users</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Abstract Background Shapes */
+        .shape {
+            position: fixed;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: float 15s infinite alternate ease-in-out;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+        }
+
+        .shape-2 {
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+            bottom: -150px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(100px, 50px) scale(1.1);
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #fff, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Form Styling */
+        .form-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 12px 15px 12px 45px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        input:focus+i {
+            color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        /* List Styling */
+        .list-section {
+            display: flex;
+            flex-direction: column;
+            max-height: 700px;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-grid {
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            padding-right: 5px;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease backwards;
+        }
+
+        .user-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: scale(1.02);
+            border-color: var(--accent);
+        }
+
+        .user-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+
+        .user-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .edit-btn {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent);
+        }
+
+        .edit-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+        }
+
+        .success {
+            background: var(--success);
+        }
+
+        .error {
+            background: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+
+    <header>
+        <h1>Nexus<span>CRUD</span></h1>
+        <p>Advanced User Management System</p>
+    </header>
+
+    <div class="container">
+        <!-- Input Section -->
+        <div class="glass-card form-section" id="form-container">
+            <h2 id="form-title"><i class="fas fa-user-plus"></i> New User</h2>
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="input-group">
+                    <i class="fas fa-signature"></i>
+                    <input type="text" id="name" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+                <button type="submit" id="saveBtn" class="btn-primary">
+                    <span id="btnText">Save User</span>
+                    <i class="fas fa-save"></i>
+                </button>
+                <button type="button" id="cancelBtn" class="btn-cancel hidden">Cancel Edit</button>
+            </form>
+        </div>
+
+        <!-- List Section -->
+        <div class="glass-card list-section">
+            <div class="list-header">
+                <h2><i class="fas fa-users"></i> Database</h2>
+                <div style="font-size: 0.9rem; color: var(--text-muted);">
+                    <span id="userCount">0</span> Users Found
+                </div>
+            </div>
+            <div id="userList" class="user-grid">
+                <!-- Data will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const API_URL = "http://localhost:5000/api/users";
+        const form = document.getElementById("userForm");
+        const userList = document.getElementById("userList");
+        const formTitle = document.getElementById("form-title");
+        const btnText = document.getElementById("btnText");
+        const cancelBtn = document.getElementById("cancelBtn");
+        const userCount = document.getElementById("userCount");
+        const toast = document.getElementById("toast");
+
+        let allUsers = [];
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById("userId").value;
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+            const userData = { name, email };
+
+            try {
+                const url = id ? `${API_URL}/${id}` : API_URL;
+                const method = id ? "PUT" : "POST";
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(userData),
+                });
+
+                if (res.ok) {
+                    showToast(id ? "User updated!" : "User created!", "success");
+                    resetForm();
+                    loadUsers();
+                } else {
+                    showToast("Error saving user", "error");
+                }
+            } catch (err) {
+                showToast("Server disconnected", "error");
+            }
+        });
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(API_URL);
+                allUsers = await res.json();
+
+                userCount.innerText = allUsers.length;
+                userList.innerHTML = "";
+
+                if (allUsers.length === 0) {
+                    userList.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-muted);">No users in database.</p>`;
+                    return;
+                }
+
+                allUsers.forEach((user, index) => {
+                    const card = document.createElement("div");
+                    card.className = "user-card";
+                    card.style.animationDelay = `${index * 0.1}s`;
+
+                    card.innerHTML = `
+                        <div class="user-info">
+                            <h3>${user.name}</h3>
+                            <p><i class="fas fa-envelope" style="font-size: 0.7rem; margin-right: 5px;"></i>${user.email}</p>
+                        </div>
+                        <div class="actions">
+                            <button class="action-btn edit-btn" onclick="editUser('${user._id}', '${user.name}', '${user.email}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="deleteUser('${user._id}')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+
+                    userList.appendChild(card);
+                });
+            } catch (err) {
+                showToast("Failed to load users", "error");
+            }
+        }
+
+        function editUser(id, name, email) {
+            document.getElementById("userId").value = id;
+            document.getElementById("name").value = name;
+            document.getElementById("email").value = email;
+
+            formTitle.innerHTML = `<i class="fas fa-user-edit"></i> Edit User`;
+            btnText.innerText = "Update User";
+            cancelBtn.classList.remove("hidden");
+
+            // Interaction focus
+            document.getElementById("name").focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            form.reset();
+            document.getElementById("userId").value = "";
+            formTitle.innerHTML = `<i class="fas fa-user-plus"></i> New User`;
+            btnText.innerText = "Save User";
+            cancelBtn.classList.add("hidden");
+        }
+
+        cancelBtn.addEventListener("click", resetForm);
+
+        async function deleteUser(id) {
+            if (!confirm("Are you sure?")) return;
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+                if (res.ok) {
+                    showToast("User deleted", "success");
+                    loadUsers();
+                }
+            } catch (err) {
+                showToast("Delete failed", "error");
+            }
+        }
+
+        function showToast(msg, type) {
+            toast.innerText = msg;
+            toast.className = `show ${type}`;
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        loadUsers();
+    </script>
+</body>
+
+</html>

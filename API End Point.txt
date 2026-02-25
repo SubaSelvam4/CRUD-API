@@ -1,0 +1,39 @@
+ Test CREATE (POST)
+
+Method: POST
+
+URL: http://localhost:5000/api/users
+
+Body → raw → JSON:
+
+{
+  "name": "Selvam",
+  "email": "selvam@gmail.com"
+}
+---------------------------------
+
+Test READ (GET)
+
+Method: GET
+
+URL: http://localhost:5000/api/users
+
+----------------------------------
+
+Test UPDATE (PUT)
+
+Copy _id from created user.
+
+Method: PUT
+
+URL: http://localhost:5000/api/users/<paste_id_here>
+
+------------------------------------
+
+Test DELETE
+
+Method: DELETE
+
+URL: http://localhost:5000/api/users/<paste_id_here>
+
+-------------------------------------------------------
